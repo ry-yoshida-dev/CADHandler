@@ -13,11 +13,11 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "cadquery>=2.8",
-    "cartesian-axis-3d",
+    "cartesian-axis-3d>=0.0.1",
     "ezdxf>=1.4",
     "numpy>=2.5.4",
     "pythonscad>=1.1",
-    "units",
+    "units>=0.1.0",
 ]
 
 [project.urls]
@@ -26,10 +26,15 @@ Homepage = "https://github.com/ry-yoshida-dev/CADHandler"
 
 [tool.uv]
 exclude-newer = "7 days"
+exclude-newer-package = {array-type = false, cartesian-axis-3d = false, units = false}
 
 [tool.uv.sources]
-units = { git = "https://github.com/ry-yoshida-dev/Units.git" }
-cartesian-axis-3d = { git = "https://github.com/ry-yoshida-dev/CartesianAxis3D.git" }
+cartesian-axis-3d = {index = "ry-yoshida-dev"}
+units = {index = "ry-yoshida-dev"}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
 
 [dependency-groups]
 dev = [

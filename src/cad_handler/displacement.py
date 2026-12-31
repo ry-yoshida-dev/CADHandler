@@ -40,7 +40,7 @@ class Displacement:
             raise ValueError(f"components must run along distinct axes, got {names}.")
 
     @classmethod
-    def of(cls, *components: AxialLength) -> Self:
+    def from_components(cls, *components: AxialLength) -> Self:
         """
         Build a displacement from its components.
 

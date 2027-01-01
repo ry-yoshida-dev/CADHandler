@@ -21,6 +21,18 @@ def test_nesting_depths_follow_containment() -> None:
     assert profile.nesting_depths == (2, 0, 0, 1)
 
 
+def test_nesting_depths_follow_slanted_edges() -> None:
+    # The hypotenuse of the triangle passes through (20, 10).
+    triangle = np.array([[10.0, 0.0], [30.0, 0.0], [10.0, 20.0]])
+    inside, beside, before = (
+        np.array([[x, 10.0], [x + 0.5, 10.0], [x, 10.5]]) for x in (18.0, 22.0, 5.0)
+    )
+    profile = Profile(
+        loops=(triangle, inside, beside, before), coordinate_unit=MM, coordinate_system=AUTOCAD
+    )
+    assert profile.nesting_depths == (0, 1, 0, 0)
+
+
 def test_loops_in_converts_coordinates() -> None:
     inch = Length(value=np.array([1.0]), unit=LengthUnit.INCH)
     profile = Profile(loops=(square(1.0, 1.0),), coordinate_unit=inch, coordinate_system=AUTOCAD)

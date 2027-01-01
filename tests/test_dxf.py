@@ -154,25 +154,61 @@ def test_missing_file_raises(tmp_path: Path) -> None:
         DXFDrawing.read(tmp_path / "missing.dxf")
 
 
-@pytest.mark.parametrize(
-    ("insertion_unit", "meters"),
-    [
-        (InsertionUnit.MILLIMETER, 1e-3),
-        (InsertionUnit.FOOT, 0.3048),
-        (InsertionUnit.MIL, 2.54e-5),
-        (InsertionUnit.ANGSTROM, 1e-10),
-        (InsertionUnit.US_SURVEY_FOOT, 0.3048006096),
-        (InsertionUnit.PARSEC, 3.0856775814913673e16),
-    ],
-)
-def test_insertion_unit_lengths(insertion_unit: InsertionUnit, meters: float) -> None:
-    assert insertion_unit.length.meter.item() == pytest.approx(meters)
+# The codes and names of $INSUNITS in the DXF reference, with the length of each unit.
+INSERTION_UNITS: list[tuple[int, InsertionUnit, float]] = [
+    (1, InsertionUnit.INCH, 0.0254),
+    (2, InsertionUnit.FOOT, 0.3048),
+    (3, InsertionUnit.MILE, 1609.344),
+    (4, InsertionUnit.MILLIMETER, 1e-3),
+    (5, InsertionUnit.CENTIMETER, 1e-2),
+    (6, InsertionUnit.METER, 1.0),
+    (7, InsertionUnit.KILOMETER, 1e3),
+    (8, InsertionUnit.MICROINCH, 2.54e-8),
+    (9, InsertionUnit.MIL, 2.54e-5),
+    (10, InsertionUnit.YARD, 0.9144),
+    (11, InsertionUnit.ANGSTROM, 1e-10),
+    (12, InsertionUnit.NANOMETER, 1e-9),
+    (13, InsertionUnit.MICROMETER, 1e-6),
+    (14, InsertionUnit.DECIMETER, 0.1),
+    (15, InsertionUnit.DECAMETER, 10.0),
+    (16, InsertionUnit.HECTOMETER, 100.0),
+    (17, InsertionUnit.GIGAMETER, 1e9),
+    (18, InsertionUnit.ASTRONOMICAL_UNIT, 1.495978707e11),
+    (19, InsertionUnit.LIGHT_YEAR, 9.4607304725808e15),
+    (20, InsertionUnit.PARSEC, 3.0856775814913673e16),
+    (21, InsertionUnit.US_SURVEY_FOOT, 0.3048006096),
+]
 
 
-def test_every_insertion_unit_but_unitless_has_length() -> None:
-    for insertion_unit in InsertionUnit:
-        if insertion_unit is not InsertionUnit.UNITLESS:
-            assert insertion_unit.length.meter.item() > 0
+@pytest.mark.parametrize(("code", "insertion_unit", "meters"), INSERTION_UNITS)
+def test_insertion_codes_give_the_units_of_the_dxf_reference(
+    code: int, insertion_unit: InsertionUnit, meters: float
+) -> None:
+    assert InsertionUnit.from_code(code) is insertion_unit
+    assert insertion_unit.length.meter.item() == pytest.approx(meters, rel=1e-9)
+
+
+def test_every_insertion_unit_but_unitless_has_a_length() -> None:
+    assert {unit for _, unit, _ in INSERTION_UNITS} == set(InsertionUnit) - {InsertionUnit.UNITLESS}
+
+
+def test_loops_do_not_repeat_their_first_vertex(tmp_path: Path) -> None:
+    corners = [(0.0, 0.0), (4.0, 0.0), (4.0, 2.0), (0.0, 2.0)]
+    document = new_document(InsertionUnit.MILLIMETER)
+    rectangle(document, 4.0, 2.0, layer="POLYLINE")
+    for start, end in zip(corners, corners[1:] + corners[:1], strict=True):
+        document.modelspace().add_line(start, end, dxfattribs={"layer": "LINES"})
+    drawing = DXFDrawing.read(save(document, tmp_path))
+    for layer in ("POLYLINE", "LINES"):
+        (loop,) = drawing.profile(layer, TOLERANCE).loops
+        assert len(loop) == 4
+        for corner in corners:
+            assert np.any(np.all(np.isclose(loop, corner), axis=1))
+
+
+def test_drawing_unit_must_be_positive() -> None:
+    with pytest.raises(ValueError, match="drawing_unit"):
+        DXFDrawing(new_document(InsertionUnit.METER), 0.0 * MM)
 
 
 def test_unknown_insertion_code_raises() -> None:

@@ -18,4 +18,4 @@ backends, so they are checked to produce the same geometry.
 | [test_displacement.py](test_displacement.py) | Components and arithmetic of `Displacement` |
 | [test_coordinate_system.py](test_coordinate_system.py) | Converting solids and extrusions between coordinate systems |
 | [test_profile.py](test_profile.py) | Validation, unit conversion, and nesting of `Profile` |
-| [test_dxf.py](test_dxf.py) | Reading DXF units, loops, and holes, and rejecting open or non-planar curves |
+| [test_dxf.py](test_dxf.py) | Reading DXF units (every `$INSUNITS` code), loops, and holes, and rejecting open or non-planar curves |
